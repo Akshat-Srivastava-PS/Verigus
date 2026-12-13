@@ -334,6 +334,13 @@ async function handleRequest(req, res) {
   // own API (/api/v1/products, /api/v1/orders) is shop traffic and must go
   // through the guard — a blanket startsWith('/api/') would let agents
   // bypass the guard entirely by calling the shop API.
+  // Human visitors get the product landing page at the root. Agents and
+  // API clients that do not ask for HTML continue through the guard to the
+  // demo shop exactly as before, including its JSON root response.
+  if (req.path === '/' && req.method === 'GET' && String(req.headers.accept || '').includes('text/html')) {
+    res.setHeader('Vary', 'Accept');
+    return serveFile(res, path.join(__dirname, 'public', 'landing.html'));
+  }
   if (req.path === '/dashboard') return serveFile(res, path.join(__dirname, 'public', 'dashboard.html'));
   if (req.path === '/agents.txt') return sendText(res, 200, agentContract.agentContractText(), 'text/plain');
   if (/^\/(?:api\/(?:status|feed|agents|library|report|policies|rules|reputation|agent-contract|compliance\/report|audit\/export)|v1\/intel\/status|api\/dossier\/[\w-]+)$/.test(req.path)) {
