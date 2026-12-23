@@ -90,7 +90,10 @@ function volumeBonus(requests) {
 function taskShapeSensitivity(taskShape) {
   return {
     'sensitive-hunting': 40,
+    'recovery-abuse': 35,
     'credential-probing': 30,
+    'tenant-probing': 30,
+    'surface-harvesting': 25,
     enumeration: 20,
     traversal: 15,
     'transaction-chain': 10,

@@ -37,6 +37,7 @@ const { ReputationRegistry } = require('./reputation');
 const { loadPolicies, policyFor, checkPolicy } = require('./policies');
 const { RuleMarketplace } = require('./rules');
 const { DecoySession } = require('./decoy');
+const { CampaignTracker } = require('./campaign');
 const { AuditLog, log } = require('./audit');
 const { Store } = require('./store');
 
@@ -82,6 +83,7 @@ class Guard {
     this.rules = opts.rules || new RuleMarketplace();
     this.integrity = opts.integrity || new IntegrityWatch();
     this.intel = opts.intel || null;
+    this.campaign = opts.campaign || new CampaignTracker();
     this.baseline = new Baseline();
     if (this.store && this.store.data.baseline) this.baseline.restore(this.store.data.baseline);
     this.profiles = new Map(); // fingerprint -> profile
@@ -332,6 +334,13 @@ class Guard {
       boosted = Math.min(100, boosted + swarm.boost);
       extraReasons.push(swarm.reason);
     }
+    // Campaign correlation: parallel workers with no declared operator,
+    // correlated by technique class across fingerprints (ARTEX-style).
+    const campaign = this.campaign.observe(fingerprint, req.path);
+    if (campaign) {
+      boosted = Math.min(100, boosted + campaign.boost);
+      extraReasons.push(campaign.reason);
+    }
 
     // Per-endpoint / per-transaction policy check.
     const policy = policyFor(this.policies, req.method, req.path);
@@ -564,6 +573,7 @@ class Guard {
       library: this.library.summary(),
       reputation: this.reputation.status(),
       integrity: this.integrity.status(),
+      campaign: this.campaign.status(),
       intel: this.intel ? this.intel.status() : { pending: 0, mergedTotal: 0, lastMerge: null },
       agentPulse: feed ? { ...feed, lastError: this.agentPulse.lastError } : null,
       retention: 'Audit log retained locally and rotated past 5 MB. Blocks are permanent and never expire.',
@@ -584,6 +594,7 @@ class Guard {
       policies: { version: this.policies.version, endpoints: this.policies.endpoints.length },
       rules: { enabled: this.rules.rules.length, invalid: this.rules.invalid.length },
       integrity: this.integrity.status(),
+      campaign: this.campaign.status(),
       intel: this.intel ? this.intel.status() : { pending: 0, mergedTotal: 0, lastMerge: null },
       agentPulse: this.agentPulse ? {
         lastPolledAt: this.agentPulse.lastPolledAt,

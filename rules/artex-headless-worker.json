@@ -1,0 +1,1 @@
+{"id":"artex-headless-worker","name":"Headless automation worker","version":1,"author":"verigus","description":"Headless-browser / automation-framework user agent — ARTEX worker agents drive Playwright/Chromium with randomized user agents.","severity":"medium","match":{"userAgentPatterns":["headless|playwright|puppeteer|selenium|phantomjs"]},"risk":10,"action":"boost"}

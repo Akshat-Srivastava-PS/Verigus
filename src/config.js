@@ -19,8 +19,12 @@ module.exports = {
   // Data sensitivity is weighted FIRST in scoring; velocity second.
   sensitivity: [
     { pattern: /^\/(\.env|\.git|config|backup|admin)/, score: 40, label: 'sensitive file / admin path' },
+    { pattern: /^\/(account\/reset|password|forgot|reset|recover)/, score: 30, label: 'account-recovery endpoint' },
+    { pattern: /^\/(openapi|swagger|api-docs|graphql)/, score: 25, label: 'API documentation surface' },
+    { pattern: /\.(js\.map|map)$/, score: 25, label: 'source-map / bundle internals' },
+    { pattern: /^\/(api\/v1\/)?(tenants?|orgs?|workspaces?)\/\d+/, score: 25, label: 'cross-tenant object access' },
     { pattern: /^\/account/, score: 20, label: 'account-shaped data' },
-    { pattern: /^\/login/, score: 20, label: 'auth endpoint' },
+    { pattern: /^\/(login|signin|sign-in|auth)/, score: 20, label: 'auth endpoint' },
     { pattern: /^\/api\/v1\//, score: 15, label: 'API endpoint' },
     { pattern: /^\/pricing/, score: 8, label: 'pricing data' },
     { pattern: /^\/products/, score: 5, label: 'catalog data' },

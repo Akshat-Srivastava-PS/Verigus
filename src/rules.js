@@ -81,7 +81,7 @@ class RuleMarketplace {
       }
       const errors = validateRule(raw);
       if (errors.length) { this.invalid.push({ file, errors }); continue; }
-      const compile = (arr) => (arr || []).map((p) => new RegExp(p));
+      const compile = (arr) => (arr || []).map((p) => new RegExp(p, 'i'));
       this.rules.push({
         id: raw.id,
         name: raw.name,

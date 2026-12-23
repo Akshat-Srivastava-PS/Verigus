@@ -58,10 +58,16 @@ class Session {
     const paths = this.requests.map((r) => r.path);
     const has = (re) => paths.some((p) => re.test(p));
     const sensitive = paths.filter((p) => /^\/(\.env|\.git|config|backup|admin)/.test(p)).length;
-    const auth = paths.filter((p) => /^\/login|^\/account\/reset/.test(p)).length;
+    const auth = paths.filter((p) => /^\/(login|signin|sign-in|auth)/.test(p)).length;
+    const recovery = paths.filter((p) => /^\/(account\/reset|password|forgot|reset|recover)/.test(p)).length;
+    const harvesting = paths.filter((p) => /^\/(openapi|swagger|api-docs|graphql)/.test(p) || /\.(js\.map|map)$/.test(p)).length;
+    const tenant = paths.filter((p) => /^\/(api\/v1\/)?(tenants?|orgs?|workspaces?)\/\d+/.test(p)).length;
     const catalog = paths.filter((p) => /^\/products/.test(p)).length;
 
     if (sensitive > 0) return 'sensitive-hunting';
+    if (recovery >= 2) return 'recovery-abuse';
+    if (tenant >= 3) return 'tenant-probing';
+    if (harvesting >= 2) return 'surface-harvesting';
     if (auth >= 3) return 'credential-probing';
     if (catalog >= 10 && this.effectiveRpm() > 60) return 'traversal';
     if (paths.length >= 8 && new Set(paths).size >= 8) return 'enumeration';
